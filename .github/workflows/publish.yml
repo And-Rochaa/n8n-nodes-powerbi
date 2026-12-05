@@ -25,6 +25,10 @@ jobs:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
 
+      # Trusted Publishing (OIDC) exige npm >= 11.5.1; o Node 22 vem com npm 10
+      - name: Update npm
+        run: npm install -g npm@latest
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -44,10 +48,10 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      # Sem token: o npm autentica via OIDC (Trusted Publisher cadastrado no npmjs.com
+      # para And-Rochaa/n8n-nodes-powerbi + publish.yml)
       - name: Publish
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   scan:
     name: n8n community package scan
